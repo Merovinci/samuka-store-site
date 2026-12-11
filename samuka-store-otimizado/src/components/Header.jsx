@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Search, Heart, ShoppingBag, X } from "lucide-react";
-import { formatBRL } from "../data/products";
+import { formatBRL, normalizeCatalogSearch } from "../data/products";
 
 const NAV_LINKS = [
   { key: "home", label: "Início" },
@@ -8,8 +8,6 @@ const NAV_LINKS = [
   { key: "about", label: "Sobre" },
   { key: "contact", label: "Contato" },
 ];
-
-const MAX_SUGGESTIONS = 6;
 
 export default function Header({
   onLogoClick,
@@ -41,11 +39,11 @@ export default function Header({
   };
 
   const suggestions = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
+    const query = normalizeCatalogSearch(searchQuery);
     if (!query) return [];
-    return products
-      .filter((p) => p.name.toLowerCase().includes(query))
-      .slice(0, MAX_SUGGESTIONS);
+    return products.filter((p) =>
+      normalizeCatalogSearch(p.name).includes(query)
+    );
   }, [searchQuery, products]);
 
   const closeSearch = () => {
@@ -94,9 +92,11 @@ export default function Header({
                       <span className="text-sm text-white truncate">
                         {product.name}
                       </span>
-                      <span className="text-xs text-gold shrink-0">
-                        {formatBRL(product.price)}
-                      </span>
+                      {product.category !== "tenis" && (
+                        <span className="text-xs text-gold shrink-0">
+                          {formatBRL(product.price)}
+                        </span>
+                      )}
                     </button>
                   ))
                 )}

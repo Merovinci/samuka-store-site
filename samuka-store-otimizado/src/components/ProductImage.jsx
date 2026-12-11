@@ -11,12 +11,15 @@ export default function ProductImage({
 }) {
   const color = selectedColor || product.colors?.[0];
   const full = product.images?.[color];
-  const src = full && !large ? full.replace(/\.avif$/, "-sm.avif") : full;
+  const [useFullSize, setUseFullSize] = useState(false);
   const [failed, setFailed] = useState(false);
+  const thumbnail = full && !large ? full.replace(/\.avif$/, "-sm.avif") : full;
+  const src = useFullSize ? full : thumbnail;
 
   useEffect(() => {
     setFailed(false);
-  }, [src]);
+    setUseFullSize(false);
+  }, [full, large]);
 
   if (src && !failed) {
     const side = large ? 800 : 384;
@@ -30,7 +33,10 @@ export default function ProductImage({
           loading={priority ? "eager" : "lazy"}
           decoding={priority ? "sync" : "async"}
           fetchpriority={priority ? "high" : undefined}
-          onError={() => setFailed(true)}
+          onError={() => {
+            if (src !== full) setUseFullSize(true);
+            else setFailed(true);
+          }}
           className="w-full h-full object-cover"
         />
       </div>

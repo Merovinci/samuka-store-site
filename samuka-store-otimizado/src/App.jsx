@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { cleanName, loadFavorites } from "./lib/security";
 import { ShoppingBag, Heart, X, Minus, Plus } from "lucide-react";
-import { products } from "./data/products";
+import { normalizeCatalogSearch, products } from "./data/products";
 import { buildWhatsAppLink, buildCartMessage } from "./config/whatsapp";
 
 import Header from "./components/Header";
@@ -59,14 +59,13 @@ export default function App() {
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
   const filteredProducts = useMemo(() => {
+    const query = normalizeCatalogSearch(searchQuery);
     return products.filter((p) => {
-      if (selectedCategory && p.category !== selectedCategory) return false;
-      if (selectedSubcategory && p.subcategory !== selectedSubcategory)
+      if (!query && selectedCategory && p.category !== selectedCategory)
         return false;
-      if (
-        searchQuery &&
-        !p.name.toLowerCase().includes(searchQuery.toLowerCase())
-      )
+      if (!query && selectedSubcategory && p.subcategory !== selectedSubcategory)
+        return false;
+      if (query && !normalizeCatalogSearch(p.name).includes(query))
         return false;
       return true;
     });

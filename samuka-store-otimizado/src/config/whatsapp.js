@@ -11,6 +11,16 @@ export function buildWhatsAppLink(message) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(String(message).slice(0, 1500))}`;
 }
 
+export function buildShoeConsultationMessage(productName, size, color) {
+  return [
+    "Olá! Gostaria de consultar o preço deste tênis:",
+    `Modelo: ${cleanText(productName, 100)}`,
+    `Numeração: ${cleanText(size, 6)}`,
+    `Cor: ${cleanText(color, 30)}`,
+    "Pode me informar o valor, por favor?",
+  ].join("\n");
+}
+
 export function buildCartMessage(cart, customer = {}) {
   const lines = [];
   let total = 0;

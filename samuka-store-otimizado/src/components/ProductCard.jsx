@@ -11,6 +11,7 @@ export default function ProductCard({
   onAddToCart,
   onOpenDetail,
 }) {
+  const isConsultationOnly = product.category === "tenis";
   const [selectedColor, setSelectedColor] = useState(product.colors[0]);
   const [justAdded, setJustAdded] = useState(false);
 
@@ -58,9 +59,11 @@ export default function ProductCard({
           <p className="text-xs text-zinc-500 uppercase tracking-wide truncate">
             {product.name}
           </p>
-          <p className="text-gold font-semibold text-sm mt-0.5">
-            {formatBRL(product.price)}
-          </p>
+          {!isConsultationOnly && (
+            <p className="text-gold font-semibold text-sm mt-0.5">
+              {formatBRL(product.price)}
+            </p>
+          )}
         </div>
 
         {product.colors.length > 1 && (
@@ -69,7 +72,7 @@ export default function ProductCard({
               <button
                 key={c}
                 onClick={() => setSelectedColor(c)}
-                style={{ backgroundColor: COLOR_PALETTE[c] }}
+                style={{ background: COLOR_PALETTE[c] }}
                 title={c}
                 aria-label={`Cor ${c}`}
                 className={`w-4 h-4 rounded-full border ${
@@ -80,20 +83,32 @@ export default function ProductCard({
           </div>
         )}
 
-        <button
-          onClick={handleAddToCart}
-          className="w-full flex items-center justify-center gap-1.5 btn-glass text-xs font-semibold py-2 rounded-full"
-        >
-          {justAdded ? (
-            <>
-              <Check size={14} /> Adicionado
-            </>
-          ) : (
-            <>
-              <ShoppingBag size={14} /> Adicionar
-            </>
-          )}
-        </button>
+        {isConsultationOnly ? (
+          <button
+            onClick={(event) => {
+              event.stopPropagation();
+              onOpenDetail({ ...product, initialColor: selectedColor });
+            }}
+            className="w-full flex items-center justify-center gap-1.5 btn-glass text-xs font-semibold py-2 rounded-full"
+          >
+            Preço sob consulta
+          </button>
+        ) : (
+          <button
+            onClick={handleAddToCart}
+            className="w-full flex items-center justify-center gap-1.5 btn-glass text-xs font-semibold py-2 rounded-full"
+          >
+            {justAdded ? (
+              <>
+                <Check size={14} /> Adicionado
+              </>
+            ) : (
+              <>
+                <ShoppingBag size={14} /> Adicionar
+              </>
+            )}
+          </button>
+        )}
       </div>
     </Reveal>
   );

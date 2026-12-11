@@ -3,9 +3,10 @@ import { CATEGORIES, BADGE_LABELS, formatBRL } from "../data/products";
 import ProductImage from "./ProductImage";
 
 export default function ProductHighlightCard({ product, onOpenDetail }) {
+  const isConsultationOnly = product.category === "tenis";
   const categoryLabel =
     CATEGORIES.find((c) => c.id === product.category)?.label ?? "";
-  const installment = formatBRL(product.price / 12);
+  const installment = !isConsultationOnly && formatBRL(product.price / 12);
 
   return (
     <Reveal as="button"
@@ -27,12 +28,18 @@ export default function ProductHighlightCard({ product, onOpenDetail }) {
         <p className="text-xs text-white leading-snug mb-2 line-clamp-2">
           {product.name}
         </p>
-        <p className="text-sm font-semibold text-white">
-          {formatBRL(product.price)}
-        </p>
-        <p className="text-[10px] text-zinc-500">
-          ou 12x de {installment}
-        </p>
+        {isConsultationOnly ? (
+          <p className="text-sm font-semibold text-white">Preço sob consulta</p>
+        ) : (
+          <>
+            <p className="text-sm font-semibold text-white">
+              {formatBRL(product.price)}
+            </p>
+            <p className="text-[10px] text-zinc-500">
+              ou 12x de {installment}
+            </p>
+          </>
+        )}
       </div>
     </Reveal>
   );

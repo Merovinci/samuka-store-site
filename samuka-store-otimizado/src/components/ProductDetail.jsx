@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { ChevronLeft, Share2, Heart, Star, Check, Link2 } from "lucide-react";
 import { COLOR_PALETTE, formatBRL } from "../data/products";
+import {
+  buildShoeConsultationMessage,
+  buildWhatsAppLink,
+} from "../config/whatsapp";
 import ProductImage from "./ProductImage";
 
 export default function ProductDetail({
@@ -10,7 +14,11 @@ export default function ProductDetail({
   onBack,
   onAddToCart,
 }) {
-  const [color, setColor] = useState(product.colors[0]);
+  const isConsultationOnly = product.category === "tenis";
+  const initialColor = product.colors.includes(product.initialColor)
+    ? product.initialColor
+    : product.colors[0];
+  const [color, setColor] = useState(initialColor);
   const [size, setSize] = useState(
     product.sizes[Math.floor(product.sizes.length / 2)]
   );
@@ -26,7 +34,9 @@ export default function ProductDetail({
   const handleShare = async () => {
     const shareData = {
       title: product.name,
-      text: `${product.name} — ${formatBRL(product.price)} na Samuka Store`,
+      text: isConsultationOnly
+        ? `${product.name} — Preço sob consulta na Samuka Store`
+        : `${product.name} — ${formatBRL(product.price)} na Samuka Store`,
       url: window.location.href,
     };
 
@@ -103,10 +113,12 @@ export default function ProductDetail({
           </h2>
 
           <div className="flex items-center justify-between mt-1 mb-3">
-            <p className="text-gold text-xl md:text-2xl font-bold">
-              {formatBRL(product.price)}
-            </p>
-            <div className="flex items-center gap-1">
+            {!isConsultationOnly && (
+              <p className="text-gold text-xl md:text-2xl font-bold">
+                {formatBRL(product.price)}
+              </p>
+            )}
+            <div className={`flex items-center gap-1 ${isConsultationOnly ? "ml-auto" : ""}`}>
               <div className="flex text-gold">
                 {[1, 2, 3, 4, 5].map((i) => (
                   <Star
@@ -137,7 +149,7 @@ export default function ProductDetail({
               <button
                 key={c}
                 onClick={() => setColor(c)}
-                style={{ backgroundColor: COLOR_PALETTE[c] }}
+                style={{ background: COLOR_PALETTE[c] }}
                 className={`w-8 h-8 rounded-full border-2 ${
                   color === c ? "border-gold" : "border-zinc-700"
                 }`}
@@ -164,18 +176,31 @@ export default function ProductDetail({
             ))}
           </div>
 
-          <button
-            onClick={handleAdd}
-            className="w-full btn-glass font-semibold py-3 rounded-full flex items-center justify-center gap-2"
-          >
-            {added ? (
-              <>
-                <Check size={18} /> Adicionado!
-              </>
-            ) : (
-              "Adicionar ao Carrinho"
-            )}
-          </button>
+          {isConsultationOnly ? (
+            <a
+              href={buildWhatsAppLink(
+                buildShoeConsultationMessage(product.name, size, color)
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full btn-glass font-semibold py-3 rounded-full flex items-center justify-center gap-2"
+            >
+              Preço sob consulta
+            </a>
+          ) : (
+            <button
+              onClick={handleAdd}
+              className="w-full btn-glass font-semibold py-3 rounded-full flex items-center justify-center gap-2"
+            >
+              {added ? (
+                <>
+                  <Check size={18} /> Adicionado!
+                </>
+              ) : (
+                "Adicionar ao Carrinho"
+              )}
+            </button>
+          )}
         </div>
       </div>
     </div>
